@@ -109,3 +109,10 @@ variable "gitlab_instance_service_accounts" {
     error_message = "Each instance service account must have a unique username."
   }
 }
+
+variable "group_id_overrides" {
+  description = "Map of group full path to group ID. The module uses these IDs and does not look the groups up in GitLab. For plans of groups that do not exist yet, for example on a merge request that creates the group. Do not apply with placeholder IDs."
+  type        = map(number)
+  default     = {}
+  nullable    = false
+}

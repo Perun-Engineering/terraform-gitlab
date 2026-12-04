@@ -691,8 +691,12 @@ locals {
           [for entry in lookup(tag, "allowed_to_create", []) : lookup(entry, "group", null)]
         ]
       ]),
-    ])) : path if !contains(local.managed_group_paths, path)
+    ])) : path if !contains(local.managed_group_paths, path) && !contains(keys(var.group_id_overrides), path)
   ])
+
+  # Groups whose ID the caller gives in var.group_id_overrides, in the same shape.
+  # They are not looked up, so a plan can reference a group that does not exist yet.
+  overridden_groups_by_path = { for path, id in var.group_id_overrides : path => [{ group_id = id }] }
 
   # Groups managed by this module invocation, in the same [{ group_id = ... }] shape
   # as the external lookup below, so every exists_groups[path][0].group_id call site
@@ -704,8 +708,10 @@ locals {
   )
 
   # Group by name for groups, allowing for duplicates (keeps the [0] indexing used
-  # at every exists_groups[...] call site unchanged)
+  # at every exists_groups[...] call site unchanged). Overrides come first, so a group
+  # that this module manages or that the lookup finds wins over an override.
   exists_groups = merge(
+    local.overridden_groups_by_path,
     local.managed_groups_by_path,
     { for path, group in data.gitlab_group.referenced : path => [group] },
   )
