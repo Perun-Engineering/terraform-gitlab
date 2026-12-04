@@ -102,6 +102,7 @@ The module accepts the following inputs:
 - gitlab_base_url: Url of the GitLab instance API
 - tier: Tier of your GitLab license
 - gitlab_instance_service_accounts: List of instance service accounts. Self-managed GitLab only.
+- group_id_overrides: Map of group full path to group ID, used instead of a lookup. For plans only. See [Group ID overrides](#group-id-overrides).
 
 Refer to the variables.tf file for more details.
 
@@ -288,6 +289,26 @@ Groups whose parent is a top-level group stay in `gitlab_group.subgroups`. Group
 A `parent` deeper than a subgroup (`a/b/c`) fails validation.
 
 See [examples/terraform/groups/infra.yaml](examples/terraform/groups/infra.yaml) and [examples/terraform/projects/infra_projects.yaml](examples/terraform/projects/infra_projects.yaml).
+
+## Group ID overrides
+
+A project can reference a group that this module invocation does not manage: as `namespace`, in `share_groups`, approval rule `group_names`, protected environments, protected branches and protected tags.
+The module looks up each such group in GitLab during the plan. If the group does not exist yet, the plan fails with `404 Not Found`.
+This happens when one change creates a group in one Terraform run (for example a groups unit) and gives it access to projects in another run (a projects unit), and you plan both before you apply.
+
+Set `group_id_overrides` to give the ID of such a group. The module then uses that ID and does not look the group up:
+
+```hcl
+group_id_overrides = {
+  "infra/new-team" = 999999999
+}
+```
+
+- A group that this module invocation manages wins over an override for the same path.
+- An override for a path that no project references does nothing.
+- An overridden `namespace` gives a new project that ID as `namespace_id`.
+
+**Warning:** Use overrides for plans only, for example in a merge request pipeline. Do not apply with them. If the ID belongs to a real group, the apply gives that group access. Use an ID that no group has, and plan without overrides after the new group exists.
 
 ## Outputs
 
