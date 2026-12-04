@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0](https://github.com/Perun-Engineering/terraform-gitlab/compare/v2.6.0...v2.7.0) (2026-12-04)
+
+
+### Features
+
+* add group_id_overrides to plan with groups that do not exist yet ([1360247](https://github.com/Perun-Engineering/terraform-gitlab/commit/1360247a299fc90b1d48a89efea75769bd333537))
+
 ## [2.6.0](https://github.com/Perun-Engineering/terraform-gitlab/compare/v2.5.0...v2.6.0) (2026-11-06)
 
 
